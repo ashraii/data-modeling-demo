@@ -1,0 +1,31 @@
+const express = require("express");
+const router = express.Router();
+const User = require("../models/user.model");
+const Task = require("../models/task.model");
+// CREATE User + Task
+router.post("/create", async (req, res) => {
+  try {
+    const { name, email, title, description } = req.body;
+    const user = new User({ name, email });
+    await user.save();
+    const task = new Task({
+      title,
+      description,
+      userId: user._id,
+    });
+    await task.save();
+    res.json({ user, task });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+// GET all tasks with populated user
+router.get("/tasks", async (req, res) => {
+  try {
+    const tasks = await Task.find().populate("userId");
+    res.json(tasks);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+module.exports = router;
